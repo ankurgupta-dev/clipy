@@ -15,6 +15,14 @@ test("matches case-insensitively and returns exact original slices", () => {
   );
 });
 
+test("matches Greek final sigma in uppercase and lowercase words", () => {
+  const text = "🎙 ΦΩΣ, φως";
+  for (const query of ["ΦΩΣ", "φως", "φωσ"]) {
+    const ranges = findTranscriptTextMatches(text, query);
+    assert.deepEqual(ranges.map(({ start, end }) => text.slice(start, end)), ["ΦΩΣ", "φως"]);
+  }
+});
+
 test("matches across precomposed and decomposed accents in either direction", () => {
   const precomposed = "We reviewed the Café résumé in São Paulo.";
   const fromAscii = findTranscriptTextMatches(precomposed, "cafe");

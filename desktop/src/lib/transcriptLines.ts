@@ -108,6 +108,11 @@ export interface TranscriptSearchMatch extends TranscriptMatchRange {
 
 const COMBINING_MARKS = /\p{Mn}/gu;
 
+function foldSearchText(text: string): string {
+  // Lowercasing a whole Greek word can produce ς where a single Σ produces σ.
+  return text.normalize("NFD").replace(COMBINING_MARKS, "").toLowerCase().replace(/ς/g, "σ");
+}
+
 /**
  * Folds a string to lowercase with diacritics stripped, while tracking the
  * original UTF-16 `[start, end)` span for each folded code unit so highlight
@@ -123,7 +128,7 @@ function foldWithMap(text: string): { folded: string; starts: number[]; ends: nu
     const codePoint = text.codePointAt(offset)!;
     const width = codePoint > 0xffff ? 2 : 1;
     const raw = text.slice(offset, offset + width);
-    const cleaned = raw.normalize("NFD").replace(COMBINING_MARKS, "").toLowerCase();
+    const cleaned = foldSearchText(raw);
 
     if (cleaned.length === 0) {
       // A standalone combining mark extends the preceding base character's span.
@@ -158,7 +163,7 @@ export function findTranscriptTextMatches(
   const trimmed = query.trim();
   if (!trimmed || !text) return [];
 
-  const needle = trimmed.normalize("NFD").replace(COMBINING_MARKS, "").toLowerCase();
+  const needle = foldSearchText(trimmed);
   if (!needle) return [];
 
   const { folded, starts, ends } = foldWithMap(text);
