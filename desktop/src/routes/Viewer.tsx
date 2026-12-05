@@ -273,6 +273,11 @@ export default function Viewer() {
       const command = resolveViewerShortcut(e, { helpOpen: shortcutsOpen });
       if (!command) return;
 
+      if (command.type === "consumeRepeat") {
+        e.preventDefault();
+        return;
+      }
+
       if (command.type === "closeHelp") {
         e.preventDefault();
         setShortcutsOpen(false);

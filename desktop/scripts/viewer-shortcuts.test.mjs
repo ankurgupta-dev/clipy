@@ -121,3 +121,20 @@ test("findAdjacentMomentMs uses grace window when playing so pressing [ does not
   // Well past 8000 -> jump back to 8000.
   assert.equal(findAdjacentMomentMs(moments, 10_000, -1, MOMENT_BACK_GRACE_MS), 8_000);
 });
+
+test("holding a viewer toggle key consumes repeats without toggling again", () => {
+  for (const [key, type] of [[" ", "togglePlay"], ["?", "toggleHelp"]]) {
+    for (const helpOpen of [false, true]) {
+      assert.deepEqual(resolveViewerShortcut({ key }, { helpOpen }), { type });
+      assert.deepEqual(resolveViewerShortcut({ key, repeat: true }, { helpOpen }), {
+        type: "consumeRepeat",
+      });
+    }
+  }
+  assert.deepEqual(resolveViewerShortcut({ key: "ArrowRight", repeat: true }, { helpOpen: false }), {
+    type: "seekRelative", deltaMs: SEEK_STEP_MS,
+  });
+  for (const tagName of ["INPUT", "BUTTON"]) {
+    assert.equal(resolveViewerShortcut({ key: " ", repeat: true, target: { tagName } }, { helpOpen: false }), null);
+  }
+});

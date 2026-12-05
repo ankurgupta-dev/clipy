@@ -15,7 +15,8 @@ export type ViewerShortcutCommand =
   | { type: "seekRelative"; deltaMs: number }
   | { type: "seekMoment"; direction: -1 | 1 }
   | { type: "toggleHelp" }
-  | { type: "closeHelp" };
+  | { type: "closeHelp" }
+  | { type: "consumeRepeat" };
 
 export interface ShortcutTargetLike {
   tagName?: string;
@@ -26,6 +27,7 @@ export interface ShortcutTargetLike {
 
 export interface ShortcutKeyEventLike {
   key: string;
+  repeat?: boolean;
   code?: string;
   metaKey?: boolean;
   ctrlKey?: boolean;
@@ -109,7 +111,7 @@ export function resolveViewerShortcut(
 
   if (!hasDisallowedCharacterModifier(event)) {
     if (event.key === "?") {
-      return { type: "toggleHelp" };
+      return { type: event.repeat ? "consumeRepeat" : "toggleHelp" };
     }
 
     if (event.key === "[") {
@@ -137,7 +139,7 @@ export function resolveViewerShortcut(
 
   if ((event.key === " " || event.code === "Space") && !event.shiftKey) {
     if (shouldLetControlHandleSpace(event.target)) return null;
-    return { type: "togglePlay" };
+    return { type: event.repeat ? "consumeRepeat" : "togglePlay" };
   }
 
   return null;
